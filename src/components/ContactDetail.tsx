@@ -1,7 +1,9 @@
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Contact } from '@/types';
+import { ApiService } from '@/services/api';
 import { 
   ArrowLeft, 
   Edit, 
@@ -10,7 +12,8 @@ import {
   Building, 
   Briefcase,
   Calendar,
-  FileText
+  FileText,
+  DollarSign
 } from 'lucide-react';
 
 interface ContactDetailProps {
@@ -20,6 +23,16 @@ interface ContactDetailProps {
 }
 
 export function ContactDetail({ contact, onBack, onEdit }: ContactDetailProps) {
+  const [usdRate, setUsdRate] = useState(5.25);
+
+  useEffect(() => {
+    const fetchUsdRate = async () => {
+      const rate = await ApiService.getUsdRate();
+      setUsdRate(rate);
+    };
+    fetchUsdRate();
+  }, []);
+
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString('pt-BR', {
       day: '2-digit',
@@ -104,6 +117,19 @@ export function ContactDetail({ contact, onBack, onEdit }: ContactDetailProps) {
                     <div>
                       <p className="text-sm text-muted-foreground">Position</p>
                       <p className="font-medium">{contact.position}</p>
+                    </div>
+                  </div>
+                )}
+
+                {contact.usdValue && contact.usdValue > 0 && (
+                  <div className="flex items-center gap-3 p-3 rounded-lg bg-gradient-to-r from-green-50 to-emerald-50 dark:from-green-950 dark:to-emerald-950 border border-green-200 dark:border-green-800">
+                    <DollarSign className="h-5 w-5 text-green-600" />
+                    <div>
+                      <p className="text-sm text-muted-foreground">USD Value</p>
+                      <p className="font-medium text-green-700 dark:text-green-400">
+                        ${contact.usdValue.toFixed(2)} USD → R$ {(contact.usdValue * usdRate).toFixed(2)}
+                      </p>
+                      <p className="text-xs text-muted-foreground">Rate: R$ {usdRate.toFixed(2)}/USD</p>
                     </div>
                   </div>
                 )}

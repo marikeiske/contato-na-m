@@ -26,4 +26,14 @@ export class ApiService {
       };
     }
   }
+
+  static async getUsdRate(): Promise<number> {
+    try {
+      const response = await api.get<ApiResponse<FinancialData>>('/finance');
+      return response.data.results.currencies.USD.buy;
+    } catch (error) {
+      console.error('Error fetching USD rate:', error);
+      return 5.25; // Fallback rate
+    }
+  }
 }

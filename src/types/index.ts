@@ -6,6 +6,7 @@ export interface Contact {
   company?: string;
   position?: string;
   notes?: string;
+  usdValue?: number;
   createdAt: string;
   updatedAt: string;
 }

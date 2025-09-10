@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Contact } from '@/types';
 import { ContactService } from '@/services/contactService';
+import { ApiService } from '@/services/api';
 import { useToast } from '@/hooks/use-toast';
 import { 
   Search, 
@@ -14,7 +15,8 @@ import {
   Mail, 
   Building, 
   User,
-  Plus
+  Plus,
+  DollarSign
 } from 'lucide-react';
 
 interface ContactListProps {
@@ -27,6 +29,15 @@ interface ContactListProps {
 export function ContactList({ contacts, onContactSelect, onContactEdit, onRefresh }: ContactListProps) {
   const { toast } = useToast();
   const [searchQuery, setSearchQuery] = useState('');
+  const [usdRate, setUsdRate] = useState(5.25);
+
+  useEffect(() => {
+    const fetchUsdRate = async () => {
+      const rate = await ApiService.getUsdRate();
+      setUsdRate(rate);
+    };
+    fetchUsdRate();
+  }, []);
 
   const filteredContacts = searchQuery
     ? ContactService.searchContacts(searchQuery)
@@ -158,6 +169,12 @@ export function ContactList({ contacts, onContactSelect, onContactEdit, onRefres
               {contact.position && (
                 <div className="text-sm font-medium text-primary">
                   {contact.position}
+                </div>
+              )}
+              {contact.usdValue && contact.usdValue > 0 && (
+                <div className="flex items-center text-sm text-green-600 bg-green-50 dark:bg-green-950 rounded-md px-2 py-1 mt-2">
+                  <DollarSign className="h-4 w-4 mr-1" />
+                  <span>${contact.usdValue.toFixed(2)} USD → R$ {(contact.usdValue * usdRate).toFixed(2)}</span>
                 </div>
               )}
               <div className="pt-2 text-xs text-muted-foreground">

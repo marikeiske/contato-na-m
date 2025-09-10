@@ -24,6 +24,7 @@ export function ContactForm({ contact, onSave, onCancel }: ContactFormProps) {
     company: contact?.company || '',
     position: contact?.position || '',
     notes: contact?.notes || '',
+    usdValue: contact?.usdValue || 0,
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -85,7 +86,7 @@ export function ContactForm({ contact, onSave, onCancel }: ContactFormProps) {
     }
   };
 
-  const handleInputChange = (field: string, value: string) => {
+  const handleInputChange = (field: string, value: string | number) => {
     setFormData(prev => ({ ...prev, [field]: value }));
     if (errors[field]) {
       setErrors(prev => ({ ...prev, [field]: '' }));
@@ -152,13 +153,26 @@ export function ContactForm({ contact, onSave, onCancel }: ContactFormProps) {
               />
             </div>
 
-            <div className="space-y-2 md:col-span-2">
+            <div className="space-y-2">
               <Label htmlFor="position">Position</Label>
               <Input
                 id="position"
                 value={formData.position}
                 onChange={(e) => handleInputChange('position', e.target.value)}
                 placeholder="Enter job position"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="usdValue">USD Value</Label>
+              <Input
+                id="usdValue"
+                type="number"
+                step="0.01"
+                min="0"
+                value={formData.usdValue}
+                onChange={(e) => handleInputChange('usdValue', parseFloat(e.target.value) || 0)}
+                placeholder="Enter USD amount"
               />
             </div>
 
