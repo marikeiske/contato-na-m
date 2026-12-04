@@ -6,9 +6,17 @@ export class ContactService {
   static getAllContacts(): Contact[] {
     try {
       const data = localStorage.getItem(this.STORAGE_KEY);
-      return data ? JSON.parse(data) : [];
+      if (!data) return [];
+      const parsed: unknown = JSON.parse(data);
+      if (!Array.isArray(parsed)) return [];
+      return parsed.filter((item): item is Contact =>
+        item !== null && typeof item === 'object' &&
+        typeof item.id === 'string' && typeof item.name === 'string' &&
+        typeof item.email === 'string' && typeof item.phone === 'string' &&
+        (item.company == null || typeof item.company === 'string')
+      );
     } catch (error) {
-      console.error('Error loading contacts:', error);
+      console.error('Unable to load local contacts');
       return [];
     }
   }
@@ -17,8 +25,15 @@ export class ContactService {
     try {
       localStorage.setItem(this.STORAGE_KEY, JSON.stringify(contacts));
     } catch (error) {
-      console.error('Error saving contacts:', error);
+      console.error('Unable to save local contacts');
     }
+  }
+
+  // Call only after explicit user confirmation in the UI.
+  static clearLocalContacts(confirmed: boolean): boolean {
+    if (confirmed !== true) return false;
+    localStorage.removeItem(this.STORAGE_KEY);
+    return true;
   }
 
   static createContact(contactData: Omit<Contact, 'id' | 'createdAt' | 'updatedAt'>): Contact {
