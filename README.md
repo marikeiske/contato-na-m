@@ -1,3 +1,11 @@
+# Contact and Financial Dashboard Prototype
+
+React application with contact-related components and a financial dashboard. The inspected dashboard calls an API service every minute and displays currency information with loading and error states. Actual provider integration and rate accuracy have not been verified.
+
+Consult package scripts for local development. Use synthetic contacts, review environment configuration and verify data sources before relying on financial values. Preserve original scaffold credits.
+
+## Previous documentation
+
 # Welcome to your Lovable project
 
 ## Project info
